@@ -49,7 +49,7 @@
   </fieldset>
 
   <fieldset>
-    <legend>3. Onde: localização e bloco</legend>
+    <legend>3. Onde: localização e setor</legend>
     <button type="button" id="btn-gps" class="btn secondary">Usar a localização do celular</button>
     <p class="hint">Faça isso no barco, na superfície, logo antes ou depois do mergulho.</p>
     <div class="row">
@@ -57,11 +57,11 @@
       <label>Longitude <input type="text" name="lon" inputmode="decimal" placeholder="-38.7008"></label>
     </div>
     <p id="gps-info" class="hint"></p>
-    <label>Bloco da grade
+    <label>Setor da grade
       <select name="celula" id="celula" required><option value="">Toque no mapa ou use o GPS</option></select>
     </label>
     <p class="err" data-for="celula"></p>
-    <div id="map" class="map" aria-label="Mapa da grade de blocos"></div>
+    <div id="map" class="map" aria-label="Mapa da grade de setores"></div>
     <label>Nome do ponto de mergulho <input type="text" name="ponto" placeholder="ex.: Portinho Norte, chapeirão do Parcel"></label>
   </fieldset>
 
@@ -171,13 +171,13 @@
     <li>Abra este app no celular com internet uma vez. Depois ele funciona sem sinal, no barco.</li>
     <li>No menu do navegador, escolha <b>Adicionar à tela inicial</b> para abrir como aplicativo.</li>
     <li>A cada peixe-leão avistado ou capturado, preencha um registro.</li>
-    <li>Pegue a localização na superfície. O app descobre o bloco sozinho; confira no mapa.</li>
+    <li>Pegue a localização na superfície. O app descobre o setor sozinho; confira no mapa.</li>
     <li>Os registros ficam guardados no celular e são enviados quando houver internet. Em <b>Meus registros</b> você vê o que falta enviar.</li>
   </ol>
   <h2>Segurança</h2>
   <p>O peixe-leão tem espinhos venenosos. Não toque no peixe. A remoção só pode ser feita pela equipe autorizada, com luvas e equipamento próprio.</p>
   <h2>A grade</h2>
-  <p>O polígono Arquipélago–Parcel do parque foi dividido em 45 blocos. As colunas vão de A (oeste) a F (leste) e as linhas de 1 (norte) a 9 (sul); cada linha tem 3 minutos de latitude (3 milhas). O arquipélago fica nos blocos B5 e B6.</p>
+  <p>O polígono Arquipélago–Parcel do parque foi dividido em 123 setores. As colunas vão de A (oeste) a F (leste) e as linhas de 1 (norte) a 26 (sul); cada linha tem 1 minuto de latitude (1 milha). O arquipélago fica nos setores B15 e B16.</p>
 </section>
 </main>
 

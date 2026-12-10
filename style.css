@@ -49,7 +49,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
 .map .cel.B { fill: var(--cel-b); } .map .cel.A { fill: var(--cel-a); }
 .map .cel.sel { fill: var(--laranja); }
 .map .cel.tem { fill-opacity: 1; stroke: #c0392b; stroke-width: .08; }
-.map text { font-size: .5px; fill: #22343c; pointer-events: none; text-anchor: middle; dominant-baseline: central; }
+.map text { font-size: .42px; fill: #22343c; pointer-events: none; text-anchor: middle; dominant-baseline: central; }
 .map text.sel { fill: #fff; font-weight: 700; }
 .map .limite { fill: none; stroke: #1f6b2a; stroke-width: .12; }
 .map .ilha { fill: #8a5a2b; }

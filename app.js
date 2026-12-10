@@ -69,7 +69,8 @@
     poly.setAttribute("class", `cel ${"ACE".includes(c.name[0]) !== (+c.name.slice(1) % 2 === 0) ? "B" : "A"}`);
     poly.addEventListener("click", () => pickCell(c.name, true));
     let { lx, ly } = c;
-    if (c.name === "B5" || c.name === "B6") { ly = 2.2; lx -= 0.9; }
+    if (c.name === "B15") { lx = 14.3; ly = 2.75; }
+    if (c.name === "B16") { lx = 15.6; ly = 1.95; }
     const t = document.createElementNS(NS, "text");
     t.setAttribute("x", ly);
     t.setAttribute("y", lx);
@@ -123,7 +124,7 @@
     eu.setAttribute("cx", y); eu.setAttribute("cy", x);
     eu.style.display = x > -0.4 && x < 26.4 && y > -0.4 && y < 11.4 ? "" : "none";
     const c = GRID.cellAt(lat, lon);
-    if (c) { pickCell(c); info.textContent = `Você está no bloco ${c}.` + (gpsMeta ? ` Precisão do GPS: ${gpsMeta} m.` : ""); }
+    if (c) { pickCell(c); info.textContent = `Você está no setor ${c}.` + (gpsMeta ? ` Precisão do GPS: ${gpsMeta} m.` : ""); }
     else { pickCell("FORA"); info.textContent = "Essa posição fica fora da grade do parque. Confira as coordenadas."; }
   };
   form.lat.addEventListener("change", () => { gpsMeta = null; fromCoords(); });
@@ -131,7 +132,7 @@
 
   $("#btn-gps").addEventListener("click", () => {
     const info = $("#gps-info");
-    if (!navigator.geolocation) { info.textContent = "Este celular não permite pegar a localização. Escolha o bloco no mapa."; return; }
+    if (!navigator.geolocation) { info.textContent = "Este celular não permite pegar a localização. Escolha o setor no mapa."; return; }
     info.textContent = "Buscando o sinal do GPS…";
     navigator.geolocation.getCurrentPosition(
       (p) => {
@@ -140,7 +141,7 @@
         gpsMeta = Math.round(p.coords.accuracy);
         fromCoords();
       },
-      (e) => { info.textContent = e.code === 1 ? "A localização foi negada. Libere nas configurações do navegador ou escolha o bloco no mapa." : "Não deu para pegar o GPS agora. Tente de novo em área aberta ou escolha no mapa."; },
+      (e) => { info.textContent = e.code === 1 ? "A localização foi negada. Libere nas configurações do navegador ou escolha o setor no mapa." : "Não deu para pegar o GPS agora. Tente de novo em área aberta ou escolha no mapa."; },
       { enableHighAccuracy: true, timeout: 30000, maximumAge: 60000 }
     );
   });
@@ -190,7 +191,7 @@
     let ok = true, first = null;
     const fail = (k, m, el) => { setErr(k, m); ok = false; first = first || el; };
     if (!form.tipo.value) fail("tipo", "Escolha o que aconteceu.", $(".choices"));
-    if (!sel.value) fail("celula", "Escolha o bloco no mapa ou use o GPS.", sel);
+    if (!sel.value) fail("celula", "Escolha o setor no mapa ou use o GPS.", sel);
     const v = +form.qtd_avistados.value || 0, r = +form.qtd_removidos.value || 0;
     if (form.tipo.value === "Avistamento" && v < 1) fail("qtd", "Informe quantos peixes-leão você avistou.", form.qtd_avistados);
     if (form.tipo.value === "Captura" && r < 1) fail("qtd", "Informe quantos foram removidos.", form.qtd_removidos);
@@ -233,7 +234,7 @@
     rec.fotos = photos.filter(Boolean);
     rec.n_fotos = rec.fotos.length;
     rec.status = "pendente";
-    rec.app_versao = "2.0";
+    rec.app_versao = "3.0";
     PESSOA.forEach((k) => store.set(`pl_${k}`, form[k].value));
     try {
       await putRec(rec);
@@ -243,7 +244,7 @@
       return;
     }
     resetForm();
-    $("#saved").textContent = `Registro salvo no bloco ${rec.celula}. Obrigado!`;
+    $("#saved").textContent = `Registro salvo no setor ${rec.celula}. Obrigado!`;
     window.scrollTo({ top: 0, behavior: "smooth" });
     updPend(); markCellsWithRecords(); sync(true);
   });

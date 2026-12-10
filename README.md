@@ -6,7 +6,7 @@ App web para condutores, instrutores e mergulhadores registrarem avistamentos e 
 
 - Tipo: avistamento ou captura/remoção.
 - Data, hora de entrada e tempo de fundo.
-- Localização pelo GPS do celular, ou digitada, e a célula da grade (45 blocos, de A1 a F9), descoberta sozinha pelo GPS ou escolhida no mapa.
+- Localização pelo GPS do celular, ou digitada, e a célula da grade (123 setores, de A2 a F26), descoberta sozinha pelo GPS ou escolhida no mapa.
 - Quantidade avistada e removida, tamanho por faixa e comportamento.
 - Profundidade, tipo de ambiente, visibilidade e presença de coral-sol.
 - Até 3 fotos: peixe, ambiente e outra. As fotos são reduzidas para cerca de 1600 px antes de salvar.
@@ -17,7 +17,7 @@ App web para condutores, instrutores e mergulhadores registrarem avistamentos e 
 | Arquivo | Para que serve |
 | --- | --- |
 | `index.html`, `style.css`, `app.js` | A página do app |
-| `grid.js` | A grade de 45 blocos e o cálculo do bloco a partir do GPS |
+| `grid.js` | A grade de 123 setores e o cálculo do setor a partir do GPS |
 | `config.js` | Onde vai o endereço da planilha |
 | `sw.js`, `manifest.json`, ícones | Funcionar sem internet e instalar na tela inicial |
 | `Code.gs` (fora do site, no Apps Script da conta da Scuba) | O script que recebe os dados na planilha Google |
