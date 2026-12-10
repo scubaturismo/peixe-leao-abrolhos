@@ -20,7 +20,15 @@ App web para condutores, instrutores e mergulhadores registrarem avistamentos e 
 | `grid.js` | A grade de 44 células e o cálculo da célula a partir do GPS |
 | `config.js` | Onde vai o endereço da planilha |
 | `sw.js`, `manifest.json`, ícones | Funcionar sem internet e instalar na tela inicial |
-| `apps-script/Code.gs` | O script que recebe os dados na planilha Google |
+| `Code.gs` (fora do site, no Apps Script da conta da Scuba) | O script que recebe os dados na planilha Google |
+
+## Onde estão os dados (já configurado)
+
+- Planilha: "Peixe-leão Abrolhos – registros", no Drive de scuba.caravelas@gmail.com.
+- Fotos: pasta "Peixe-leão Abrolhos - fotos", no mesmo Drive.
+- Script: projeto "Peixe-leão Abrolhos - app" no Apps Script da mesma conta.
+
+Os passos abaixo só servem para montar tudo de novo em outra conta.
 
 ## Passo 1: criar a planilha que recebe os dados
 
