@@ -45,11 +45,11 @@
       <label>Data <input type="date" name="data" required></label>
       <label>Hora da entrada <input type="time" name="hora"></label>
     </div>
-    <label>Tempo de fundo (minutos) <input type="number" name="tempo_fundo" inputmode="numeric" min="1" max="300" placeholder="ex.: 45"></label>
+    <label>Tempo de fundo (minutos) <input type="number" name="tempo_fundo" inputmode="numeric" min="1" max="300" value="10" placeholder="ex.: 10"></label>
   </fieldset>
 
   <fieldset>
-    <legend>3. Onde: localização e célula</legend>
+    <legend>3. Onde: localização e bloco</legend>
     <button type="button" id="btn-gps" class="btn secondary">Usar a localização do celular</button>
     <p class="hint">Faça isso no barco, na superfície, logo antes ou depois do mergulho.</p>
     <div class="row">
@@ -57,11 +57,11 @@
       <label>Longitude <input type="text" name="lon" inputmode="decimal" placeholder="-38.7008"></label>
     </div>
     <p id="gps-info" class="hint"></p>
-    <label>Célula da grade
+    <label>Bloco da grade
       <select name="celula" id="celula" required><option value="">Toque no mapa ou use o GPS</option></select>
     </label>
     <p class="err" data-for="celula"></p>
-    <div id="map" class="map" aria-label="Mapa da grade de células"></div>
+    <div id="map" class="map" aria-label="Mapa da grade de blocos"></div>
     <label>Nome do ponto de mergulho <input type="text" name="ponto" placeholder="ex.: Portinho Norte, chapeirão do Parcel"></label>
   </fieldset>
 
@@ -171,13 +171,13 @@
     <li>Abra este app no celular com internet uma vez. Depois ele funciona sem sinal, no barco.</li>
     <li>No menu do navegador, escolha <b>Adicionar à tela inicial</b> para abrir como aplicativo.</li>
     <li>A cada peixe-leão avistado ou capturado, preencha um registro.</li>
-    <li>Pegue a localização na superfície. O app descobre a célula sozinho; confira no mapa.</li>
+    <li>Pegue a localização na superfície. O app descobre o bloco sozinho; confira no mapa.</li>
     <li>Os registros ficam guardados no celular e são enviados quando houver internet. Em <b>Meus registros</b> você vê o que falta enviar.</li>
   </ol>
   <h2>Segurança</h2>
   <p>O peixe-leão tem espinhos venenosos. Não toque no peixe. A remoção só pode ser feita pela equipe autorizada, com luvas e equipamento próprio.</p>
   <h2>A grade</h2>
-  <p>O polígono Arquipélago–Parcel do parque foi dividido em 44 células. Cada faixa tem 1 minuto de latitude (1 milha). O setor B é a metade oeste e o setor A, a metade leste. O arquipélago fica nas células B15 e B16.</p>
+  <p>O polígono Arquipélago–Parcel do parque foi dividido em 45 blocos. As colunas vão de A (oeste) a F (leste) e as linhas de 1 (norte) a 9 (sul); cada linha tem 3 minutos de latitude (3 milhas). O arquipélago fica nos blocos B5 e B6.</p>
 </section>
 </main>
 

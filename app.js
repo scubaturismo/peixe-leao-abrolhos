@@ -63,19 +63,16 @@
   svg.setAttribute("role", "img");
   const P = ([x, y]) => `${y},${x}`; // leste para a direita, sul para baixo
   const cellEls = {};
-  GRID.cells.forEach((c) => {
+  GRID.cells.forEach((c, i) => {
     const poly = document.createElementNS(NS, "polygon");
     poly.setAttribute("points", c.pts.map(P).join(" "));
-    poly.setAttribute("class", `cel ${c.sector}`);
+    poly.setAttribute("class", `cel ${"ACE".includes(c.name[0]) !== (+c.name.slice(1) % 2 === 0) ? "B" : "A"}`);
     poly.addEventListener("click", () => pickCell(c.name, true));
-    const cx = c.pts.reduce((s, p) => s + p[0], 0) / c.pts.length;
-    let cy = c.pts.reduce((s, p) => s + p[1], 0) / c.pts.length;
-    if (c.sector === "B" && c.name !== "B1-2" && +c.name.slice(1) >= 6) cy = 2.75;
-    if (c.sector === "A" && c.name !== "A6-8" && +c.name.slice(1) >= 12) cy = 8.25;
-    if (c.name === "B15" || c.name === "B16") cy = 1.2;
+    let { lx, ly } = c;
+    if (c.name === "B5" || c.name === "B6") { ly = 2.2; lx -= 0.9; }
     const t = document.createElementNS(NS, "text");
-    t.setAttribute("x", cy);
-    t.setAttribute("y", cx);
+    t.setAttribute("x", ly);
+    t.setAttribute("y", lx);
     t.textContent = c.name;
     svg.append(poly, t);
     cellEls[c.name] = { poly, t };
@@ -126,7 +123,7 @@
     eu.setAttribute("cx", y); eu.setAttribute("cy", x);
     eu.style.display = x > -0.4 && x < 26.4 && y > -0.4 && y < 11.4 ? "" : "none";
     const c = GRID.cellAt(lat, lon);
-    if (c) { pickCell(c); info.textContent = `Você está na célula ${c}.` + (gpsMeta ? ` Precisão do GPS: ${gpsMeta} m.` : ""); }
+    if (c) { pickCell(c); info.textContent = `Você está no bloco ${c}.` + (gpsMeta ? ` Precisão do GPS: ${gpsMeta} m.` : ""); }
     else { pickCell("FORA"); info.textContent = "Essa posição fica fora da grade do parque. Confira as coordenadas."; }
   };
   form.lat.addEventListener("change", () => { gpsMeta = null; fromCoords(); });
@@ -134,7 +131,7 @@
 
   $("#btn-gps").addEventListener("click", () => {
     const info = $("#gps-info");
-    if (!navigator.geolocation) { info.textContent = "Este celular não permite pegar a localização. Escolha a célula no mapa."; return; }
+    if (!navigator.geolocation) { info.textContent = "Este celular não permite pegar a localização. Escolha o bloco no mapa."; return; }
     info.textContent = "Buscando o sinal do GPS…";
     navigator.geolocation.getCurrentPosition(
       (p) => {
@@ -143,7 +140,7 @@
         gpsMeta = Math.round(p.coords.accuracy);
         fromCoords();
       },
-      (e) => { info.textContent = e.code === 1 ? "A localização foi negada. Libere nas configurações do navegador ou escolha a célula no mapa." : "Não deu para pegar o GPS agora. Tente de novo em área aberta ou escolha no mapa."; },
+      (e) => { info.textContent = e.code === 1 ? "A localização foi negada. Libere nas configurações do navegador ou escolha o bloco no mapa." : "Não deu para pegar o GPS agora. Tente de novo em área aberta ou escolha no mapa."; },
       { enableHighAccuracy: true, timeout: 30000, maximumAge: 60000 }
     );
   });
@@ -193,7 +190,7 @@
     let ok = true, first = null;
     const fail = (k, m, el) => { setErr(k, m); ok = false; first = first || el; };
     if (!form.tipo.value) fail("tipo", "Escolha o que aconteceu.", $(".choices"));
-    if (!sel.value) fail("celula", "Escolha a célula no mapa ou use o GPS.", sel);
+    if (!sel.value) fail("celula", "Escolha o bloco no mapa ou use o GPS.", sel);
     const v = +form.qtd_avistados.value || 0, r = +form.qtd_removidos.value || 0;
     if (form.tipo.value === "Avistamento" && v < 1) fail("qtd", "Informe quantos peixes-leão você avistou.", form.qtd_avistados);
     if (form.tipo.value === "Captura" && r < 1) fail("qtd", "Informe quantos foram removidos.", form.qtd_removidos);
@@ -209,6 +206,7 @@
     form.reset();
     PESSOA.forEach((k) => (form[k].value = keep[k]));
     form.data.value = hoje();
+    form.tempo_fundo.value = 10;
     photos.fill(null);
     $$(".photo-slot").forEach((s) => { s.classList.remove("has"); $("img", s).removeAttribute("src"); });
     $$(".photo-slot input").forEach((i) => (i.value = ""));
@@ -235,7 +233,7 @@
     rec.fotos = photos.filter(Boolean);
     rec.n_fotos = rec.fotos.length;
     rec.status = "pendente";
-    rec.app_versao = "1.0";
+    rec.app_versao = "2.0";
     PESSOA.forEach((k) => store.set(`pl_${k}`, form[k].value));
     try {
       await putRec(rec);
@@ -245,7 +243,7 @@
       return;
     }
     resetForm();
-    $("#saved").textContent = `Registro salvo na célula ${rec.celula}. Obrigado!`;
+    $("#saved").textContent = `Registro salvo no bloco ${rec.celula}. Obrigado!`;
     window.scrollTo({ top: 0, behavior: "smooth" });
     updPend(); markCellsWithRecords(); sync(true);
   });
