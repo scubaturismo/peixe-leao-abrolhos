@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b4f6c">
+<title>Peixe-leão Abrolhos · registro</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <img src="logo.png" alt="" class="logo">
+  <div class="tit">
+    <h1>Peixe-leão Abrolhos</h1>
+    <p class="sub">Registro de avistamentos e capturas · PARNAM Abrolhos</p>
+  </div>
+  <div id="net" class="pill">…</div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="novo" aria-selected="true">Novo registro</button>
+  <button role="tab" data-tab="meus" aria-selected="false">Meus registros <span id="pend" class="badge" hidden>0</span></button>
+  <button role="tab" data-tab="sobre" aria-selected="false">Como usar</button>
+</nav>
+
+<main>
+<section id="tab-novo" class="tab">
+<form id="form" novalidate>
+
+  <fieldset>
+    <legend>1. O que aconteceu</legend>
+    <div class="choices" role="radiogroup" aria-label="Tipo de registro">
+      <label class="choice"><input type="radio" name="tipo" value="Avistamento" required><span>Avistei peixe-leão</span></label>
+      <label class="choice"><input type="radio" name="tipo" value="Captura"><span>Capturei / removi</span></label>
+    </div>
+    <p class="err" data-for="tipo"></p>
+  </fieldset>
+
+  <fieldset>
+    <legend>2. Quando</legend>
+    <div class="row">
+      <label>Data <input type="date" name="data" required></label>
+      <label>Hora da entrada <input type="time" name="hora"></label>
+    </div>
+    <label>Tempo de fundo (minutos) <input type="number" name="tempo_fundo" inputmode="numeric" min="1" max="300" placeholder="ex.: 45"></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>3. Onde: localização e célula</legend>
+    <button type="button" id="btn-gps" class="btn secondary">Usar a localização do celular</button>
+    <p class="hint">Faça isso no barco, na superfície, logo antes ou depois do mergulho.</p>
+    <div class="row">
+      <label>Latitude <input type="text" name="lat" inputmode="decimal" placeholder="-17.9620"></label>
+      <label>Longitude <input type="text" name="lon" inputmode="decimal" placeholder="-38.7008"></label>
+    </div>
+    <p id="gps-info" class="hint"></p>
+    <label>Célula da grade
+      <select name="celula" id="celula" required><option value="">Toque no mapa ou use o GPS</option></select>
+    </label>
+    <p class="err" data-for="celula"></p>
+    <div id="map" class="map" aria-label="Mapa da grade de células"></div>
+    <label>Nome do ponto de mergulho <input type="text" name="ponto" placeholder="ex.: Portinho Norte, chapeirão do Parcel"></label>
+  </fieldset>
+
+  <fieldset id="fs-peixes">
+    <legend>4. Peixes-leão</legend>
+    <div class="row">
+      <label>Quantos você avistou <input type="number" name="qtd_avistados" inputmode="numeric" min="1" max="500" value="1"></label>
+      <label id="lbl-capt">Quantos foram removidos <input type="number" name="qtd_removidos" inputmode="numeric" min="0" max="500" value="0"></label>
+    </div>
+    <p class="err" data-for="qtd"></p>
+    <p class="label">Tamanho aproximado (quantos em cada faixa, se souber)</p>
+    <div class="row four">
+      <label>&lt; 10 cm <input type="number" name="t_menor10" inputmode="numeric" min="0"></label>
+      <label>10–20 cm <input type="number" name="t_10a20" inputmode="numeric" min="0"></label>
+      <label>20–30 cm <input type="number" name="t_20a30" inputmode="numeric" min="0"></label>
+      <label>&gt; 30 cm <input type="number" name="t_maior30" inputmode="numeric" min="0"></label>
+    </div>
+    <label>Comportamento
+      <select name="comportamento">
+        <option value="">—</option>
+        <option>Parado em toca ou fenda</option>
+        <option>Parado embaixo de chapeirão ou laje</option>
+        <option>Nadando em aberto</option>
+        <option>Em grupo</option>
+        <option>Caçando</option>
+      </select>
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>5. Ambiente</legend>
+    <label>Profundidade (m) <input type="number" name="profundidade" inputmode="decimal" min="0" max="150" step="0.5" placeholder="ex.: 12"></label>
+    <label>Tipo de ambiente
+      <select name="ambiente">
+        <option value="">—</option>
+        <option>Chapeirão (topo)</option>
+        <option>Chapeirão (base ou lateral)</option>
+        <option>Borda de recife</option>
+        <option>Toca, fenda ou caverna</option>
+        <option>Fundo de areia ou cascalho</option>
+        <option>Banco de rodolitos</option>
+        <option>Naufrágio ou estrutura artificial</option>
+        <option>Outro</option>
+      </select>
+    </label>
+    <label>Visibilidade (m) <input type="number" name="visibilidade" inputmode="numeric" min="0" max="60" placeholder="ex.: 10"></label>
+    <label class="check"><input type="checkbox" name="coral_sol"> Vi coral-sol neste mergulho</label>
+  </fieldset>
+
+  <fieldset>
+    <legend>6. Fotos</legend>
+    <p class="hint">Uma foto do peixe e uma do ambiente onde ele estava. Registros com foto são confirmados mais rápido.</p>
+    <div class="photos">
+      <label class="photo-slot"><input type="file" accept="image/*" capture="environment" data-slot="0" hidden><span>+ Foto do peixe</span><img alt=""></label>
+      <label class="photo-slot"><input type="file" accept="image/*" capture="environment" data-slot="1" hidden><span>+ Foto do ambiente</span><img alt=""></label>
+      <label class="photo-slot"><input type="file" accept="image/*" data-slot="2" hidden><span>+ Outra foto</span><img alt=""></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>7. Quem registrou</legend>
+    <label>Nome <input type="text" name="nome" autocomplete="name" required></label>
+    <p class="err" data-for="nome"></p>
+    <label>Você é
+      <select name="funcao">
+        <option>Condutor(a) de turismo</option>
+        <option>Instrutor(a) de mergulho</option>
+        <option>Mergulhador(a)</option>
+        <option>Pesquisador(a)</option>
+        <option>Pescador(a)</option>
+        <option>Turista</option>
+        <option>Servidor(a) do ICMBio</option>
+      </select>
+    </label>
+    <label>Atividade
+      <select name="atividade">
+        <option>Mergulho autônomo</option>
+        <option>Mergulho livre / snorkel</option>
+        <option>Pesca</option>
+        <option>Outro</option>
+      </select>
+    </label>
+    <label>Operadora ou embarcação <input type="text" name="operadora" placeholder="ex.: Scuba Turismo – Terra Matter"></label>
+    <label>WhatsApp (opcional) <input type="tel" name="whatsapp" inputmode="tel" placeholder="(73) 9…"></label>
+    <label>Observações <textarea name="obs" rows="3"></textarea></label>
+    <label class="check"><input type="checkbox" name="consentimento" required> Autorizo o uso dos dados e das fotos pelo projeto e pelo PARNAM Abrolhos, para pesquisa e gestão, e entendo que a localização exata não será publicada.</label>
+    <p class="err" data-for="consentimento"></p>
+  </fieldset>
+
+  <button type="submit" class="btn primary">Salvar registro</button>
+  <p id="saved" class="ok" role="status"></p>
+</form>
+</section>
+
+<section id="tab-meus" class="tab" hidden>
+  <div class="actions">
+    <button type="button" id="btn-sync" class="btn primary">Enviar pendentes</button>
+    <button type="button" id="btn-csv" class="btn secondary">Baixar planilha (CSV)</button>
+  </div>
+  <p id="sync-info" class="hint" role="status"></p>
+  <ul id="lista" class="lista"></ul>
+</section>
+
+<section id="tab-sobre" class="tab" hidden>
+  <h2>Como usar</h2>
+  <ol>
+    <li>Abra este app no celular com internet uma vez. Depois ele funciona sem sinal, no barco.</li>
+    <li>No menu do navegador, escolha <b>Adicionar à tela inicial</b> para abrir como aplicativo.</li>
+    <li>A cada peixe-leão avistado ou capturado, preencha um registro.</li>
+    <li>Pegue a localização na superfície. O app descobre a célula sozinho; confira no mapa.</li>
+    <li>Os registros ficam guardados no celular e são enviados quando houver internet. Em <b>Meus registros</b> você vê o que falta enviar.</li>
+  </ol>
+  <h2>Segurança</h2>
+  <p>O peixe-leão tem espinhos venenosos. Não toque no peixe. A remoção só pode ser feita pela equipe autorizada, com luvas e equipamento próprio.</p>
+  <h2>A grade</h2>
+  <p>O polígono Arquipélago–Parcel do parque foi dividido em 44 células. Cada faixa tem 1 minuto de latitude (1 milha). O setor B é a metade oeste e o setor A, a metade leste. O arquipélago fica nas células B15 e B16.</p>
+</section>
+</main>
+
+<script src="config.js"></script>
+<script src="grid.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
