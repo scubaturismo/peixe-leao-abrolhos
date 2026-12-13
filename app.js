@@ -90,8 +90,12 @@
     c.setAttribute("class", "ilha");
     svg.append(c);
   });
-  const eu = document.createElementNS(NS, "circle");
-  eu.setAttribute("r", 0.22); eu.setAttribute("class", "eu"); eu.style.display = "none";
+  // marcador da posição do GPS: anel pulsando + alfinete com a ponta no ponto exato
+  const eu = document.createElementNS(NS, "g");
+  eu.setAttribute("class", "eu"); eu.style.display = "none";
+  eu.innerHTML = `<circle class="pulso" r="0.35"/><circle class="base" r="0.12"/>
+    <path class="pino" d="M0 0 C-0.12 -0.3 -0.42 -0.5 -0.42 -0.82 A0.42 0.42 0 1 1 0.42 -0.82 C0.42 -0.5 0.12 -0.3 0 0 Z"/>
+    <circle class="miolo" cy="-0.82" r="0.16"/>`;
   svg.append(eu);
   $("#map").append(svg);
 
@@ -122,11 +126,17 @@
     const info = $("#gps-info");
     if (lat == null || lon == null) { eu.style.display = "none"; return; }
     const { x, y } = GRID.toXY(lat, lon);
-    eu.setAttribute("cx", y); eu.setAttribute("cy", x);
-    eu.style.display = x > -0.4 && x < 26.4 && y > -0.4 && y < 11.4 ? "" : "none";
+    eu.setAttribute("transform", `translate(${y} ${x})`);
+    const noMapa = x > -0.4 && x < 26.4 && y > -0.4 && y < 11.4;
+    eu.style.display = noMapa ? "" : "none";
     const c = GRID.cellAt(lat, lon);
-    if (c) { pickCell(c); info.textContent = `Você está no setor ${c}.` + (gpsMeta ? ` Precisão do GPS: ${gpsMeta} m.` : ""); }
+    if (c) { pickCell(c); info.textContent = `Você está no setor ${c}. O alfinete vermelho no mapa mostra o ponto.` + (gpsMeta ? ` Precisão do GPS: ${gpsMeta} m.` : ""); }
     else { pickCell("FORA"); info.textContent = "Essa posição fica fora da grade do parque. Confira as coordenadas."; }
+    return noMapa;
+  };
+  const mostrarNoMapa = (noMapa) => {
+    const alvo = noMapa ? eu : $("#map");
+    alvo.scrollIntoView({ behavior: "smooth", block: "center" });
   };
   form.lat.addEventListener("change", () => { gpsMeta = null; fromCoords(); });
   form.lon.addEventListener("change", () => { gpsMeta = null; fromCoords(); });
@@ -140,7 +150,7 @@
         form.lat.value = p.coords.latitude.toFixed(6);
         form.lon.value = p.coords.longitude.toFixed(6);
         gpsMeta = Math.round(p.coords.accuracy);
-        fromCoords();
+        mostrarNoMapa(fromCoords());
       },
       (e) => { info.textContent = e.code === 1 ? "A localização foi negada. Libere nas configurações do navegador ou escolha o setor no mapa." : "Não deu para pegar o GPS agora. Tente de novo em área aberta ou escolha no mapa."; },
       { enableHighAccuracy: true, timeout: 30000, maximumAge: 60000 }
