@@ -11,6 +11,7 @@ App web para condutores, instrutores e mergulhadores registrarem avistamentos e 
 - Profundidade máxima e média, habitat dominante, visibilidade, temperatura da água e presença de coral-sol.
 - Nas capturas, a biometria de cada peixe removido (comprimento total, peso, sexo, estádio reprodutivo e conteúdo estomacal) e o destino das carcaças e amostras, como pede o protocolo de dados da força-tarefa.
 - Em **Meus registros**, um registro ainda não enviado pode ser alterado. Enquanto está aberto para alteração, ele não é enviado.
+- Código da expedição (opcional): a equipe do projeto preenche; turistas deixam em branco. Na planilha, a coluna "origem" mostra "Expedição" ou "Público".
 - Até 3 fotos: peixe, ambiente e outra. As fotos são reduzidas para cerca de 1600 px antes de salvar.
 - Quem registrou, função, atividade, operadora e WhatsApp, com termo de autorização.
 

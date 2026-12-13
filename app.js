@@ -2,7 +2,7 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const form = $("#form");
-  const PESSOA = ["nome", "funcao", "atividade", "operadora", "whatsapp"];
+  const PESSOA = ["nome", "funcao", "atividade", "operadora", "whatsapp", "codigo_expedicao"];
   const photos = [null, null, null];
   let gpsMeta = null;
   let editando = null; // registro pendente aberto para alteração
@@ -284,6 +284,8 @@
     rec.coral_sol = form.coral_sol.checked ? "sim" : "não";
     rec.biometria = rec.tipo === "Captura" ? readBio() : [];
     rec.n_biometria = rec.biometria.filter((b) => b.comprimento_cm || b.peso_g).length;
+    rec.codigo_expedicao = (rec.codigo_expedicao || "").trim().toUpperCase();
+    rec.origem = rec.codigo_expedicao ? "Expedição" : "Público";
     rec.consentimento = "sim";
     rec.lat = parseCoord(form.lat.value, true) ?? "";
     rec.lon = parseCoord(form.lon.value, true) ?? "";
@@ -296,7 +298,7 @@
     rec.fotos = photos.filter(Boolean);
     rec.n_fotos = rec.fotos.length;
     rec.status = "pendente";
-    rec.app_versao = "3.2";
+    rec.app_versao = "3.3";
     if (!alterado) PESSOA.forEach((k) => store.set(`pl_${k}`, form[k].value));
     try {
       await putRec(rec);
@@ -345,7 +347,7 @@
   // ---------- lista e CSV ----------
   const COLS = ["id", "criado_em", "tipo", "data", "hora", "hora_saida", "tempo_fundo", "n_mergulhadores", "celula", "celula_gps", "lat", "lon", "gps_precisao_m", "ponto",
     "qtd_avistados", "qtd_removidos", "t_menor10", "t_10a20", "t_20a30", "t_maior30", "comportamento", "profundidade", "profundidade_media", "ambiente",
-    "visibilidade", "temperatura", "coral_sol", "destinacao", "n_biometria", "biometria", "n_fotos", "nome", "funcao", "atividade", "operadora", "whatsapp", "obs", "status"];
+    "visibilidade", "temperatura", "coral_sol", "destinacao", "n_biometria", "biometria", "n_fotos", "nome", "funcao", "atividade", "operadora", "whatsapp", "origem", "codigo_expedicao", "obs", "status"];
 
   const renderLista = async () => {
     const ul = $("#lista");
@@ -356,7 +358,7 @@
       const li = document.createElement("li");
       const d = r.data ? r.data.split("-").reverse().join("/") : "";
       li.innerHTML = `<span class="st ${r.status}">${r.status}</span><b></b><br><span class="m"></span>`;
-      $("b", li).textContent = `${r.celula} · ${r.tipo}`;
+      $("b", li).textContent = `${r.celula} · ${r.tipo}` + (r.codigo_expedicao ? ` · Expedição ${r.codigo_expedicao}` : "");
       $(".m", li).textContent = `${d} ${r.hora || ""} · ${r.qtd_avistados || 0} avistado(s), ${r.qtd_removidos || 0} removido(s) · ${r.n_fotos} foto(s)`;
       if (r.status === "pendente") {
         const b = document.createElement("button");

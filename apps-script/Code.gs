@@ -17,7 +17,9 @@ const COLUNAS = [
   "nome", "funcao", "atividade", "operadora", "whatsapp", "obs",
   "consentimento", "app_versao", "validacao",
   // versão 3.1 do app (protocolo de dados da força-tarefa)
-  "hora_saida", "n_mergulhadores", "profundidade_media", "temperatura", "destinacao", "n_biometria"
+  "hora_saida", "n_mergulhadores", "profundidade_media", "temperatura", "destinacao", "n_biometria",
+  // versão 3.3: registros da expedição (com código) e do público (sem código)
+  "origem", "codigo_expedicao"
 ];
 const COLUNAS_BIO = ["id_registro", "data", "celula", "peixe", "comprimento_cm", "peso_g", "sexo", "estadio", "estomago"];
 
@@ -41,6 +43,8 @@ function doPost(e) {
     });
 
     r.recebido_em = new Date().toISOString();
+    r.codigo_expedicao = String(r.codigo_expedicao || "").trim().toUpperCase();
+    r.origem = r.codigo_expedicao ? "Expedição" : "Público";
     r.foto_1 = links[0] || "";
     r.foto_2 = links[1] || "";
     r.foto_3 = links[2] || "";
