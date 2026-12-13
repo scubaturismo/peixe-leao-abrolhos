@@ -182,6 +182,42 @@
   };
   $$("input[name=tipo]").forEach((r) => r.addEventListener("change", onTipo));
 
+  // ---------- biometria: uma linha por peixe removido ----------
+  const SEXO = ["Não examinado", "Macho", "Fêmea", "Indeterminado"];
+  const ESTADIO = ["Não examinado", "Imaturo", "Em maturação", "Maduro", "Desovado"];
+  const ESTOMAGO = ["Não analisado", "Vazio", "Peixes", "Crustáceos", "Peixes e crustáceos", "Outros"];
+  const bioList = $("#bio-list");
+  const opts = (l) => l.map((o) => `<option>${o}</option>`).join("");
+  const renderBio = () => {
+    const show = form.tipo.value === "Captura";
+    $("#fs-bio").hidden = !show;
+    const n = show ? Math.min(Math.max(+form.qtd_removidos.value || 0, 0), 30) : 0;
+    while (bioList.children.length > n) bioList.lastElementChild.remove();
+    while (bioList.children.length < n) {
+      const i = bioList.children.length + 1;
+      const d = document.createElement("div");
+      d.className = "bio";
+      d.innerHTML = `<h3>Peixe ${i}</h3>
+        <div class="row">
+          <label>Comprimento total (cm) <input type="number" data-k="comprimento_cm" inputmode="decimal" min="1" max="60" step="0.1"></label>
+          <label>Peso (g) <input type="number" data-k="peso_g" inputmode="decimal" min="1" max="3000" step="1"></label>
+        </div>
+        <div class="row">
+          <label>Sexo <select data-k="sexo">${opts(SEXO)}</select></label>
+          <label>Estádio reprodutivo <select data-k="estadio">${opts(ESTADIO)}</select></label>
+        </div>
+        <label>Conteúdo estomacal <select data-k="estomago">${opts(ESTOMAGO)}</select></label>`;
+      bioList.append(d);
+    }
+  };
+  const readBio = () => $$(".bio", bioList).map((d, i) => {
+    const o = { peixe: i + 1 };
+    $$("[data-k]", d).forEach((el) => (o[el.dataset.k] = el.value));
+    return o;
+  });
+  $$("input[name=tipo]").forEach((r) => r.addEventListener("change", renderBio));
+  form.qtd_removidos.addEventListener("input", renderBio);
+
   const setErr = (k, m) => { const e = $(`.err[data-for="${k}"]`); if (e) e.textContent = m; };
   const clearErr = (k) => setErr(k, "");
   ["nome", "consentimento"].forEach((k) => form[k].addEventListener("input", () => clearErr(k)));
@@ -212,6 +248,8 @@
     $$(".photo-slot").forEach((s) => { s.classList.remove("has"); $("img", s).removeAttribute("src"); });
     $$(".photo-slot input").forEach((i) => (i.value = ""));
     pickCell(""); eu.style.display = "none"; $("#gps-info").textContent = ""; gpsMeta = null;
+    form.n_mergulhadores.value = 2;
+    bioList.innerHTML = ""; renderBio();
   };
 
   const hoje = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
@@ -224,6 +262,8 @@
     const fd = new FormData(form);
     const rec = Object.fromEntries([...fd.entries()].filter(([, v]) => typeof v === "string"));
     rec.coral_sol = form.coral_sol.checked ? "sim" : "não";
+    rec.biometria = rec.tipo === "Captura" ? readBio() : [];
+    rec.n_biometria = rec.biometria.filter((b) => b.comprimento_cm || b.peso_g).length;
     rec.consentimento = "sim";
     rec.lat = parseCoord(form.lat.value, true) ?? "";
     rec.lon = parseCoord(form.lon.value, true) ?? "";
@@ -234,7 +274,7 @@
     rec.fotos = photos.filter(Boolean);
     rec.n_fotos = rec.fotos.length;
     rec.status = "pendente";
-    rec.app_versao = "3.0";
+    rec.app_versao = "3.1";
     PESSOA.forEach((k) => store.set(`pl_${k}`, form[k].value));
     try {
       await putRec(rec);
@@ -281,9 +321,9 @@
   };
 
   // ---------- lista e CSV ----------
-  const COLS = ["id", "criado_em", "tipo", "data", "hora", "tempo_fundo", "celula", "celula_gps", "lat", "lon", "gps_precisao_m", "ponto",
-    "qtd_avistados", "qtd_removidos", "t_menor10", "t_10a20", "t_20a30", "t_maior30", "comportamento", "profundidade", "ambiente",
-    "visibilidade", "coral_sol", "n_fotos", "nome", "funcao", "atividade", "operadora", "whatsapp", "obs", "status"];
+  const COLS = ["id", "criado_em", "tipo", "data", "hora", "hora_saida", "tempo_fundo", "n_mergulhadores", "celula", "celula_gps", "lat", "lon", "gps_precisao_m", "ponto",
+    "qtd_avistados", "qtd_removidos", "t_menor10", "t_10a20", "t_20a30", "t_maior30", "comportamento", "profundidade", "profundidade_media", "ambiente",
+    "visibilidade", "temperatura", "coral_sol", "destinacao", "n_biometria", "biometria", "n_fotos", "nome", "funcao", "atividade", "operadora", "whatsapp", "obs", "status"];
 
   const renderLista = async () => {
     const ul = $("#lista");
@@ -302,7 +342,7 @@
 
   $("#btn-csv").addEventListener("click", async () => {
     const recs = await allRecs();
-    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const esc = (v) => `"${String(Array.isArray(v) ? v.map((b) => [b.peixe, b.comprimento_cm, b.peso_g, b.sexo, b.estadio, b.estomago].join("/")).join(" | ") : v ?? "").replace(/"/g, '""')}"`;
     const csv = [COLS.join(";"), ...recs.map((r) => COLS.map((c) => esc(r[c])).join(";"))].join("\r\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));

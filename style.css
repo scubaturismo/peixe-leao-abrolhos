@@ -66,3 +66,5 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
 .st.pendente { background: #fde8d6; color: #8a3d00; } .st.enviado { background: #dcf1e2; color: var(--ok); }
 .vazio { color: var(--cinza); text-align: center; margin-top: 24px; }
 h2 { font-size: 17px; color: var(--azul); }
+.bio { border: 1px solid var(--borda); border-radius: 10px; padding: 4px 10px 10px; margin-top: 10px; background: var(--fundo); }
+.bio h3 { font-size: 14px; margin: 8px 0 0; color: var(--azul); }

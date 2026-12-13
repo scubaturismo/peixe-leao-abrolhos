@@ -5,10 +5,11 @@ App web para condutores, instrutores e mergulhadores registrarem avistamentos e 
 ## O que o app registra
 
 - Tipo: avistamento ou captura/remoção.
-- Data, hora de entrada e tempo de fundo.
+- Data, hora de entrada e de saída, tempo de fundo e número de mergulhadores na busca (para a CPUE).
 - Localização pelo GPS do celular, ou digitada, e a célula da grade (123 setores, de A2 a F26), descoberta sozinha pelo GPS ou escolhida no mapa.
 - Quantidade avistada e removida, tamanho por faixa e comportamento.
-- Profundidade, tipo de ambiente, visibilidade e presença de coral-sol.
+- Profundidade máxima e média, habitat dominante, visibilidade, temperatura da água e presença de coral-sol.
+- Nas capturas, a biometria de cada peixe removido (comprimento total, peso, sexo, estádio reprodutivo e conteúdo estomacal) e o destino das carcaças e amostras, como pede o protocolo de dados da força-tarefa.
 - Até 3 fotos: peixe, ambiente e outra. As fotos são reduzidas para cerca de 1600 px antes de salvar.
 - Quem registrou, função, atividade, operadora e WhatsApp, com termo de autorização.
 
@@ -20,7 +21,7 @@ App web para condutores, instrutores e mergulhadores registrarem avistamentos e 
 | `grid.js` | A grade de 123 setores e o cálculo do setor a partir do GPS |
 | `config.js` | Onde vai o endereço da planilha |
 | `sw.js`, `manifest.json`, ícones | Funcionar sem internet e instalar na tela inicial |
-| `Code.gs` (fora do site, no Apps Script da conta da Scuba) | O script que recebe os dados na planilha Google |
+| `apps-script/Code.gs` | Cópia do script que recebe os dados na planilha Google. O que roda de verdade fica no Apps Script da conta da Scuba |
 
 ## Onde estão os dados (já configurado)
 
@@ -68,6 +69,15 @@ SCRIPT_URL: "https://script.google.com/macros/s/XXXXXXXX/exec",
 ## Atualizações
 
 Ao mudar qualquer arquivo, troque a versão em `sw.js` (por exemplo, `peixe-leao-v2`). Assim os celulares baixam a versão nova na próxima vez que abrirem o app com internet.
+
+### Quando o app ganha campos novos
+
+O script da planilha só grava as colunas que conhece. Depois de mudar `apps-script/Code.gs`, atualize o script que está no ar sem trocar o endereço:
+
+1. Abra o projeto "Peixe-leão Abrolhos - app" no Apps Script da conta da Scuba.
+2. Apague o conteúdo de `Code.gs`, cole o de `apps-script/Code.gs` e salve.
+3. Rode a função `configurar` uma vez. Ela acrescenta as colunas novas no fim da aba "Registros" e cria a aba "Biometria".
+4. Em **Implantar › Gerenciar implantações**, clique no lápis da implantação ativa, escolha **Versão: Nova versão** e clique em **Implantar**. O endereço `/exec` continua o mesmo, então `config.js` não muda.
 
 ## Cuidados
 

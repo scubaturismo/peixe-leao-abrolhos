@@ -45,6 +45,10 @@
       <label>Data <input type="date" name="data" required></label>
       <label>Hora da entrada <input type="time" name="hora"></label>
     </div>
+    <div class="row">
+      <label>Hora da saída <input type="time" name="hora_saida"></label>
+      <label>Mergulhadores na busca <input type="number" name="n_mergulhadores" inputmode="numeric" min="1" max="20" value="2"></label>
+    </div>
     <label>Tempo de fundo (minutos) <input type="number" name="tempo_fundo" inputmode="numeric" min="1" max="300" value="10" placeholder="ex.: 10"></label>
   </fieldset>
 
@@ -91,10 +95,29 @@
     </label>
   </fieldset>
 
+  <fieldset id="fs-bio" hidden>
+    <legend>Biometria dos peixes removidos</legend>
+    <p class="hint">Só para a equipe autorizada, a bordo, depois do abate. Uma linha por peixe removido. Deixe em branco o que não foi medido. O conteúdo estomacal é feito em parte dos peixes (subamostra).</p>
+    <div id="bio-list"></div>
+    <label>Destino das carcaças e amostras
+      <select name="destinacao">
+        <option value="">—</option>
+        <option>Congeladas para análise</option>
+        <option>Enviadas a instituição parceira</option>
+        <option>Tecido coletado, carcaça descartada em terra</option>
+        <option>Descartadas em terra</option>
+        <option>Outro (descrever nas observações)</option>
+      </select>
+    </label>
+  </fieldset>
+
   <fieldset>
     <legend>5. Ambiente</legend>
-    <label>Profundidade (m) <input type="number" name="profundidade" inputmode="decimal" min="0" max="150" step="0.5" placeholder="ex.: 12"></label>
-    <label>Tipo de ambiente
+    <div class="row">
+      <label>Profundidade máxima (m) <input type="number" name="profundidade" inputmode="decimal" min="0" max="150" step="0.5" placeholder="ex.: 18"></label>
+      <label>Profundidade média (m) <input type="number" name="profundidade_media" inputmode="decimal" min="0" max="150" step="0.5" placeholder="ex.: 12"></label>
+    </div>
+    <label>Habitat dominante
       <select name="ambiente">
         <option value="">—</option>
         <option>Chapeirão (topo)</option>
@@ -107,7 +130,10 @@
         <option>Outro</option>
       </select>
     </label>
-    <label>Visibilidade (m) <input type="number" name="visibilidade" inputmode="numeric" min="0" max="60" placeholder="ex.: 10"></label>
+    <div class="row">
+      <label>Visibilidade (m) <input type="number" name="visibilidade" inputmode="numeric" min="0" max="60" placeholder="ex.: 10"></label>
+      <label>Temperatura da água (°C) <input type="number" name="temperatura" inputmode="decimal" min="10" max="35" step="0.5" placeholder="ex.: 26"></label>
+    </div>
     <label class="check"><input type="checkbox" name="coral_sol"> Vi coral-sol neste mergulho</label>
   </fieldset>
 
