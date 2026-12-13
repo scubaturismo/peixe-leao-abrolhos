@@ -30,11 +30,17 @@
 <section id="tab-novo" class="tab">
 <form id="form" novalidate>
 
+  <div id="editando" class="editando" hidden>
+    <p>Você está alterando um registro que ainda não foi enviado.</p>
+    <button type="button" id="btn-cancelar" class="btn secondary">Cancelar alteração</button>
+  </div>
+
   <fieldset>
     <legend>1. O que aconteceu</legend>
     <div class="choices" role="radiogroup" aria-label="Tipo de registro">
       <label class="choice"><input type="radio" name="tipo" value="Avistamento" required><span>Avistei peixe-leão</span></label>
       <label class="choice"><input type="radio" name="tipo" value="Captura"><span>Capturei / removi</span></label>
+      <label class="choice"><input type="radio" name="tipo" value="Sem avistamento"><span>Não avistei peixe-leão (0)</span></label>
     </div>
     <p class="err" data-for="tipo"></p>
   </fieldset>
@@ -197,8 +203,9 @@
     <li>Abra este app no celular com internet uma vez. Depois ele funciona sem sinal, no barco.</li>
     <li>No menu do navegador, escolha <b>Adicionar à tela inicial</b> para abrir como aplicativo.</li>
     <li>A cada peixe-leão avistado ou capturado, preencha um registro.</li>
+    <li>Mergulhou procurando e não viu nenhum? Registre também, com <b>Não avistei peixe-leão (0)</b>. Saber onde ele não está é tão importante quanto saber onde está.</li>
     <li>Pegue a localização na superfície. O app descobre o setor sozinho; confira no mapa.</li>
-    <li>Os registros ficam guardados no celular e são enviados quando houver internet. Em <b>Meus registros</b> você vê o que falta enviar.</li>
+    <li>Os registros ficam guardados no celular e são enviados quando houver internet. Em <b>Meus registros</b> você vê o que falta enviar e pode alterar um registro enquanto ele ainda não foi enviado.</li>
   </ol>
   <h2>Segurança</h2>
   <p>O peixe-leão tem espinhos venenosos. Não toque no peixe. A remoção só pode ser feita pela equipe autorizada, com luvas e equipamento próprio.</p>

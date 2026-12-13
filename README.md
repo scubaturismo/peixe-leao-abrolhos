@@ -4,12 +4,13 @@ App web para condutores, instrutores e mergulhadores registrarem avistamentos e 
 
 ## O que o app registra
 
-- Tipo: avistamento ou captura/remoção.
+- Tipo: avistamento, captura/remoção ou mergulho sem peixe-leão (registro zero, que entra na planilha como "Sem avistamento").
 - Data, hora de entrada e de saída, tempo de fundo e número de mergulhadores na busca (para a CPUE).
 - Localização pelo GPS do celular, ou digitada, e a célula da grade (123 setores, de A2 a F26), descoberta sozinha pelo GPS ou escolhida no mapa.
 - Quantidade avistada e removida, tamanho por faixa e comportamento.
 - Profundidade máxima e média, habitat dominante, visibilidade, temperatura da água e presença de coral-sol.
 - Nas capturas, a biometria de cada peixe removido (comprimento total, peso, sexo, estádio reprodutivo e conteúdo estomacal) e o destino das carcaças e amostras, como pede o protocolo de dados da força-tarefa.
+- Em **Meus registros**, um registro ainda não enviado pode ser alterado. Enquanto está aberto para alteração, ele não é enviado.
 - Até 3 fotos: peixe, ambiente e outra. As fotos são reduzidas para cerca de 1600 px antes de salvar.
 - Quem registrou, função, atividade, operadora e WhatsApp, com termo de autorização.
 

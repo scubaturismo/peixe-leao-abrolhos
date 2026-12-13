@@ -5,6 +5,7 @@
   const PESSOA = ["nome", "funcao", "atividade", "operadora", "whatsapp"];
   const photos = [null, null, null];
   let gpsMeta = null;
+  let editando = null; // registro pendente aberto para alteração
 
   // ---------- armazenamento local (IndexedDB) ----------
   const dbp = new Promise((res, rej) => {
@@ -174,8 +175,16 @@
 
   // ---------- regras do formulário ----------
   const fish = $("#fs-peixes");
+  const showFish = () => { fish.hidden = form.tipo.value === "Sem avistamento"; };
   const onTipo = () => {
     const t = form.tipo.value;
+    showFish();
+    if (t === "Sem avistamento") {
+      form.qtd_avistados.value = 0; form.qtd_removidos.value = 0;
+      ["t_menor10", "t_10a20", "t_20a30", "t_maior30", "comportamento"].forEach((k) => (form[k].value = ""));
+      clearErr("tipo"); clearErr("qtd");
+      return;
+    }
     if (+form.qtd_avistados.value === 0) form.qtd_avistados.value = 1;
     if (t === "Captura" && +form.qtd_removidos.value === 0) form.qtd_removidos.value = form.qtd_avistados.value || 1;
     clearErr("tipo"); clearErr("qtd");
@@ -239,9 +248,10 @@
   };
 
   const resetForm = () => {
-    const keep = Object.fromEntries(PESSOA.map((k) => [k, form[k].value]));
+    const keep = Object.fromEntries(PESSOA.map((k) => [k, editando ? store.get(`pl_${k}`) || "" : form[k].value]));
     form.reset();
     PESSOA.forEach((k) => (form[k].value = keep[k]));
+    editando = null; $("#editando").hidden = true; showFish();
     form.data.value = hoje();
     form.tempo_fundo.value = 10;
     photos.fill(null);
@@ -269,13 +279,15 @@
     rec.lon = parseCoord(form.lon.value, true) ?? "";
     rec.gps_precisao_m = gpsMeta ?? "";
     rec.celula_gps = rec.lat !== "" && rec.lon !== "" ? GRID.cellAt(rec.lat, rec.lon) || "FORA" : "";
-    rec.id = uuid();
-    rec.criado_em = new Date().toISOString();
+    const alterado = editando;
+    rec.id = alterado ? alterado.id : uuid();
+    rec.criado_em = alterado ? alterado.criado_em : new Date().toISOString();
+    if (alterado) rec.alterado_em = new Date().toISOString();
     rec.fotos = photos.filter(Boolean);
     rec.n_fotos = rec.fotos.length;
     rec.status = "pendente";
-    rec.app_versao = "3.1";
-    PESSOA.forEach((k) => store.set(`pl_${k}`, form[k].value));
+    rec.app_versao = "3.2";
+    if (!alterado) PESSOA.forEach((k) => store.set(`pl_${k}`, form[k].value));
     try {
       await putRec(rec);
     } catch {
@@ -284,7 +296,7 @@
       return;
     }
     resetForm();
-    $("#saved").textContent = `Registro salvo no setor ${rec.celula}. Obrigado!`;
+    $("#saved").textContent = alterado ? `Registro alterado (setor ${rec.celula}).` : `Registro salvo no setor ${rec.celula}. Obrigado!`;
     window.scrollTo({ top: 0, behavior: "smooth" });
     updPend(); markCellsWithRecords(); sync(true);
   });
@@ -316,7 +328,7 @@
   $("#btn-sync").addEventListener("click", () => sync(false));
 
   const updPend = async () => {
-    const n = (await allRecs()).filter((r) => r.status === "pendente").length;
+    const n = (await allRecs()).filter((r) => r.status !== "enviado").length;
     const b = $("#pend"); b.textContent = n; b.hidden = n === 0;
   };
 
@@ -336,9 +348,62 @@
       li.innerHTML = `<span class="st ${r.status}">${r.status}</span><b></b><br><span class="m"></span>`;
       $("b", li).textContent = `${r.celula} · ${r.tipo}`;
       $(".m", li).textContent = `${d} ${r.hora || ""} · ${r.qtd_avistados || 0} avistado(s), ${r.qtd_removidos || 0} removido(s) · ${r.n_fotos} foto(s)`;
+      if (r.status === "pendente") {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "btn secondary editar"; b.textContent = "Alterar";
+        b.addEventListener("click", () => abrirEdicao(r.id));
+        li.append(b);
+      }
       ul.append(li);
     });
   };
+
+  // ---------- alterar registro ainda não enviado ----------
+  const setStatus = async (id, status) => {
+    const r = (await allRecs()).find((x) => x.id === id);
+    if (r && r.status !== "enviado") { r.status = status; await putRec(r); }
+  };
+  const abrirEdicao = async (id) => {
+    if (editando) await setStatus(editando.id, "pendente");
+    const r = (await allRecs()).find((x) => x.id === id);
+    if (!r || r.status !== "pendente") { alert("Este registro já foi enviado e não pode mais ser alterado."); renderLista(); return; }
+    await setStatus(id, "editando"); // o envio automático pula registros em alteração
+    resetForm();
+    editando = r;
+    Object.entries(r).forEach(([k, v]) => {
+      const el = form.elements.namedItem(k);
+      if (!el || typeof v === "object" || el.type === "checkbox" || el.type === "file") return;
+      el.value = v ?? "";
+    });
+    form.coral_sol.checked = r.coral_sol === "sim";
+    form.consentimento.checked = true;
+    gpsMeta = r.gps_precisao_m || null;
+    fromCoords();
+    if (!r.lat && !r.lon) $("#gps-info").textContent = "";
+    pickCell(r.celula);
+    showFish();
+    renderBio();
+    $$(".bio", bioList).forEach((d, i) => {
+      const b = (r.biometria || [])[i] || {};
+      $$("[data-k]", d).forEach((el) => { if (b[el.dataset.k] != null) el.value = b[el.dataset.k]; });
+    });
+    (r.fotos || []).slice(0, 3).forEach((f, i) => {
+      photos[i] = f;
+      const slot = $$(".photo-slot")[i];
+      $("img", slot).src = f; slot.classList.add("has");
+    });
+    $("#editando").hidden = false;
+    $("#saved").textContent = "";
+    $(".tabs button[data-tab=novo]").click();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    updPend();
+  };
+  $("#btn-cancelar").addEventListener("click", async () => {
+    if (editando) await setStatus(editando.id, "pendente");
+    resetForm();
+    $("#saved").textContent = "Alteração cancelada. O registro continua como estava.";
+    updPend();
+  });
 
   $("#btn-csv").addEventListener("click", async () => {
     const recs = await allRecs();
@@ -353,6 +418,8 @@
   // ---------- início ----------
   form.data.value = hoje();
   PESSOA.forEach((k) => { const v = store.get(`pl_${k}`); if (v) form[k].value = v; });
-  updNet(); updPend(); markCellsWithRecords();
+  // se o app foi fechado no meio de uma alteração, o registro volta a ser pendente
+  allRecs().then((rs) => Promise.all(rs.filter((r) => r.status === "editando").map((r) => { r.status = "pendente"; return putRec(r); })))
+    .finally(() => { updNet(); updPend(); markCellsWithRecords(); });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();

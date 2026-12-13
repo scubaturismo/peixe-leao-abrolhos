@@ -1,6 +1,6 @@
 // Guarda os arquivos do app para abrir sem internet.
 // Ao mudar qualquer arquivo, aumente a versão abaixo para os celulares baixarem a nova.
-const VERSAO = "peixe-leao-v5";
+const VERSAO = "peixe-leao-v6";
 const ARQUIVOS = ["./", "index.html", "style.css", "config.js", "grid.js", "app.js", "manifest.json", "icon-192.png", "icon-512.png", "logo.png"];
 
 self.addEventListener("install", (e) => {
