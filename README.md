@@ -86,3 +86,15 @@ O script da planilha só grava as colunas que conhece. Depois de mudar `apps-scr
 - Os registros ficam no celular até serem enviados. Se a pessoa limpar os dados do navegador antes, eles se perdem. Por isso o app também deixa baixar um CSV.
 - As coordenadas exatas são de uso da equipe e do parque. Não publique a planilha.
 - O app não substitui a autorização de remoção: só a equipe autorizada pode capturar.
+
+## Resultados na planilha
+
+O arquivo `apps-script/Resultados.gs` cria três abas que se atualizam sozinhas a cada registro:
+
+- **Mapa**: mapa de calor da grade (A–F, 1–26). Escolha em "Mostrar" o valor: CPUE, ocorrência, avistados, removidos ou mergulhos.
+- **Resumo por setor**: mergulhos, ocorrência, avistados, removidos, esforço e CPUE de cada um dos 123 setores. No alto escolha a origem (Expedição, Público ou Todos) e, se quiser, o código de uma campanha.
+- **Por campanha**: os mesmos números por código de expedição, com o gráfico da CPUE. Se a CPUE cai de uma campanha para a outra, a remoção está funcionando.
+
+CPUE = peixes removidos por mergulhador a cada 10 minutos de busca. Para comparar setores e campanhas, use só os registros da Expedição.
+
+Para criar as abas, abra o endereço do app da Web com `?acao=resultados` no fim (`&refazer=1` recria do zero). Com `?acao=demonstracao`, o script monta uma planilha separada, com dados simulados, para mostrar como os resultados ficam.

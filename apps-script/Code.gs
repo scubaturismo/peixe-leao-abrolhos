@@ -70,7 +70,14 @@ function doPost(e) {
   }
 }
 
-function doGet() {
+function doGet(e) {
+  const acao = e && e.parameter ? e.parameter.acao : "";
+  try {
+    if (acao === "resultados") return resposta(montarResultados(pegarPlanilha(), e.parameter.refazer === "1"));
+    if (acao === "demonstracao") return resposta(criarDemonstracao());
+  } catch (err) {
+    return resposta({ ok: false, erro: String(err) });
+  }
   return resposta({ ok: true, servico: "Peixe-leão Abrolhos" });
 }
 
